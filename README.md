@@ -27,7 +27,7 @@ The Astro site includes the homepage, people directory and profiles, projects, p
 - **Home page:** `src/pages/index.astro`; news and featured publication data: `src/data/news.yml` and `src/data/home_publications.yml`.
 - **People:** add or edit a Markdown profile in `src/content/people/` and update the roster in `src/data/people.yml`.
 - **Publications:** edit `src/data/publications.yml`, `src/data/publication_authors.yml`, and `src/data/home_publications.yml`.
-- **Posters:** add entries to `src/data/posters.yml`, including the matching `publication_id` from `publications.yml`. Put original images and PDFs in `public/assets/posters/`; generate gallery previews with `node scripts/generate_poster_thumbnails.mjs`. The viewer gets citations and resource links from the publication record. Set `pdf` to a path such as `/assets/posters/example.pdf` for the printable PDF.
+- **Posters:** add entries to `src/data/posters.yml`, including the matching `publication_id` from `publications.yml`. Put original images and PDFs in `public/assets/posters/`; if you have the local maintenance tools, generate gallery previews with `node scripts/generate_poster_thumbnails.mjs`. The viewer gets citations and resource links from the publication record. Set `pdf` to a path such as `/assets/posters/example.pdf` for the printable PDF.
 - **Projects:** edit `src/data/projects.yml` and `src/pages/projects/index.astro`.
 - **Teaching:** edit programmes and courses in `src/data/teaching.yml`. Use person profile slugs in each course's `instructors` list to link confirmed GAPS faculty; an optional `url` links to the official course guide.
 - **Research lines:** edit the Markdown files in `src/content/pages/`.
@@ -37,7 +37,7 @@ The Astro site includes the homepage, people directory and profiles, projects, p
 
 ## Reviewing new Scholar publications
 
-The Scholar importer collects proposals separately from the reviewed website catalogue:
+The root `scripts/` maintenance tools are kept locally. If you have those tools, use the Scholar importer to collect proposals separately from the reviewed website catalogue.
 
 ```sh
 python3 scripts/update_publications_from_scholar.py --year 2026
