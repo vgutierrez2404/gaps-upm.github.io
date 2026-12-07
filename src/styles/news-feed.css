@@ -4,7 +4,7 @@
   margin: 2rem 0;
 }
 
-.news-feed h2 {
+.news-feed__heading {
   margin: 0 0 1rem;
   padding-bottom: 0;
   border-bottom: 0;
@@ -15,7 +15,7 @@
   letter-spacing: 0;
 }
 
-.news-feed h2::after {
+.news-feed__heading::after {
   content: "";
   display: block;
   width: 38px;
@@ -58,6 +58,8 @@
   font-size: 0.9rem;
   line-height: 1.5;
 }
+
+.news-feed__body p + p { margin-top: 0.75rem; }
 
 .news-feed__content a {
   color: #17212b;

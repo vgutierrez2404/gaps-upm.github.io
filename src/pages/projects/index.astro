@@ -1,21 +1,21 @@
 ---
 import Base from '../../layouts/Base.astro';
+import '../../styles/projects.css';
+import '../../styles/text-search.css';
+import { getCollection } from 'astro:content';
 import { readYaml } from '../../lib/content';
-const projects = await readYaml<any[]>('projects.yml');
+const projects = readYaml<any[]>('projects.yml');
 const categories = [
   { id: 'european', title: 'European projects' },
   { id: 'national', title: 'National projects' },
   { id: 'regional', title: 'Regional projects' },
   { id: 'private', title: 'Other / private projects' },
 ];
-const professorName = (slug: string) => ({
-  'jose-luis-blanco-murillo': 'José Luis Blanco Murillo',
-  'juan-parras-moral': 'Juan Parras Moral',
-}[slug] || slug.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()));
+const people = new Map((await getCollection('people')).map(person => [person.id, person.data.title]));
+const professorName = (slug: string) => people.get(slug)
+  ?? slug.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 ---
 <Base title="Projects">
-  <link slot="head" rel="stylesheet" href="/assets/css/projects.css" />
-  <link slot="head" rel="stylesheet" href="/assets/css/text-search.css" />
   <section class="filter-section text-search" aria-label="Search projects">
     <label for="project-search">Search projects</label>
     <div class="text-search__control">
@@ -44,5 +44,5 @@ const professorName = (slug: string) => ({
     })}
   </div>
   <noscript><p>The search requires JavaScript. Enable it to search projects.</p></noscript>
-  <script src="/assets/js/projects-filter.js" defer></script>
+  <script src="../../scripts/projects-filter.js"></script>
 </Base>

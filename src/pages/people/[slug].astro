@@ -1,63 +1,46 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { readCollection, readYaml } from '../../lib/content';
+import '../../styles/person-profile.css';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { readYaml } from '../../lib/content';
 import { marked } from 'marked';
 import { Image } from 'astro:assets';
 import { portraitSource } from '../../lib/portraits';
+import { peopleGroups } from '../../lib/people';
 
-const people = await readCollection('people');
-const projectData = await readYaml<any[]>('projects.yml');
-const publicationGroups = await readYaml<any[]>('publications.yml');
+const projectData = readYaml<any[]>('projects.yml');
+const publicationGroups = readYaml<any[]>('publications.yml');
 export async function getStaticPaths() {
-  const collection = await readCollection('people');
-  return collection.map(({slug}) => ({params: {slug}}));
+  const collection = await getCollection('people');
+  return collection.map(person => ({ params: { slug: person.id }, props: { person } }));
 }
 
-const person = people.find((item) => item.slug === Astro.params.slug)!;
+interface Props { person: CollectionEntry<'people'> }
+const { person } = Astro.props;
 const photo = person.data.photo ? await portraitSource(person.data.photo) : null;
-const categoryTitles: Record<string, string> = {
-  faculty: 'Faculty',
-  non_faculty: 'Non-faculty',
-  phd_students: 'PhD Student',
-  distinguished_professors: 'Distinguished Former Professor',
-};
-const role = person.data.role || categoryTitles[person.data.group] || '';
-const authorKeyBySlug: Record<string, string> = {
-  'alejandro-almodovar-espeso': 'almodovar',
-  'patricia-alonso-de-apellaniz': 'apellaniz',
-  'jose-luis-blanco-murillo': 'blanco',
-  'mateo-jose-camara-largo': 'camara',
-  'maria-pilar-daza-llin': 'daza',
-  'luis-fernando-fernandez-salvador': 'fernandez',
-  'juan-gutierrez-navarro': 'gutierrez-navarro',
-  'victor-gutierrez-garcia': 'gutierrez-garcia',
-  'luis-alfonso-hernandez-gomez': 'hernandez',
-  'santiago-loza-morcillo': 'loza-morcillo',
-  'fernando-marcos-macias': 'marcos',
-  'juan-parras-moral': 'parras',
-  'santiago-zazo-bello': 'zazo',
-  'mar-elizo-alonso': 'elizo',
-};
-const authorKey = authorKeyBySlug[person.slug];
+const role = person.data.role || peopleGroups.find(group => group.id === person.data.group)?.label;
+const authorKey = person.data.author_key;
 const recentPublications = publicationGroups
   .flatMap((group) => group.items.map((publication: any) => ({...publication, year: group.year})))
   .filter((publication) => authorKey && publication.authors_tags?.includes(authorKey))
   .sort((a, b) => Number(b.year) - Number(a.year))
   .slice(0, 3);
 const relatedProjects = projectData
-  .filter((project) => project.professor === person.slug)
+  .filter((project) => project.professor === person.id)
   .sort((a, b) => Number(b.active) - Number(a.active) || Number(b.year_start) - Number(a.year_start))
   .slice(0, 3);
-const keywordMatch = person.content.match(/\*\*Research keywords\*\*\s*\n+\*([^*]+)\*/i);
-const researchKeywords = keywordMatch
-  ? keywordMatch[1].split(';').map((keyword: string) => keyword.trim()).filter(Boolean)
-  : [];
+const bio = person.body ?? '';
+const keywordMatch = bio.match(/\*\*Research keywords\*\*\s*\n+\*([^*]+)\*/i);
+const researchKeywords = person.data.research_keywords
+  ?? keywordMatch?.[1].split(';').map(keyword => keyword.trim()).filter(Boolean)
+  ?? [];
 const keywordDescription = researchKeywords.length < 2
   ? researchKeywords[0] || ''
   : `${researchKeywords.slice(0, -1).join(', ')}, and ${researchKeywords.at(-1)}`;
-const bioContent = person.content
+const legacyBio = keywordMatch && bio
   .replace(/\n*\*\*Research keywords\*\*\s*\n+\*[^*]+\*\.?\s*/i, '\n\n')
   .trim();
+const { Content } = await render(person);
 const initials = String(person.data.title || '')
   .split(/\s+/)
   .filter(Boolean)
@@ -68,12 +51,11 @@ const initials = String(person.data.title || '')
 function iconFor(label: string) {
   const normalized = label.toLowerCase();
   if (normalized.includes('scholar')) return 'ai ai-google-scholar-square';
-  if (normalized.includes('upm')) return 'fas fa-external-link-alt';
+  if (normalized.includes('upm') || normalized.includes('institution')) return 'fas fa-external-link-alt';
   return 'fas fa-globe';
 }
 ---
 <Base title={person.data.title}>
-  <link slot="head" rel="stylesheet" href="/assets/css/person-profile.css" />
 
   <div class="person-profile-page">
     <article class="person-profile">
@@ -92,7 +74,7 @@ function iconFor(label: string) {
           {role && <p class="person-profile__role">{role}</p>}
         </div>
 
-        {(person.data.email || person.data.links?.length > 0) && <ul class="person-profile__contacts">
+        {(person.data.email || person.data.links.length > 0) && <ul class="person-profile__contacts">
           {person.data.email && <li><a href={`mailto:${person.data.email}`}><i class="fas fa-envelope" aria-hidden="true"></i>{person.data.email}</a></li>}
           {person.data.links?.map((link: {label: string; url: string}) => <li>
             <a href={link.url} target="_blank" rel="noreferrer noopener">
@@ -107,7 +89,9 @@ function iconFor(label: string) {
         <p>{keywordDescription}.</p>
       </section>}
 
-      {bioContent && <div class="person-profile__bio" set:html={marked.parse(bioContent)} />}
+      {bio.trim() && (keywordMatch
+        ? legacyBio && <div class="person-profile__bio" set:html={marked.parse(legacyBio)} />
+        : <div class="person-profile__bio"><Content /></div>)}
 
       {recentPublications.length > 0 && <section class="person-profile__projects person-profile__publications" aria-labelledby="profile-publications-title">
         <h2 id="profile-publications-title">Latest publications</h2>

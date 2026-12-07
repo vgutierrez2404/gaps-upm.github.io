@@ -11,4 +11,5 @@ links:
   url: https://aalmodovares.github.io/
 - label: Scholar
   url: https://scholar.google.com/citations?user=3rVo9hUAAAAJ&hl=en
+author_key: almodovar
 ---

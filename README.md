@@ -1,13 +1,13 @@
 # GAPS website
 
-Website for the Signal Processing Applications Group (GAPS) at Universidad Politécnica de Madrid. Built with astro.
+Website for the Signal Processing Applications Group (GAPS) at Universidad Politécnica de Madrid. Built with Astro.
 
 ## Local development
 
-Requires Node.js 22.22 or later.
+Requires Node.js 22.22.0 or later.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
@@ -15,29 +15,47 @@ Create the production site with `npm run build` (output: `dist/`) and preview it
 
 ## Project structure
 
-- Pages and layouts: `src/pages/` and `src/layouts/`
-- People profiles and long-form page content: `src/content/`
-- Site data: `src/data/`
-- Public images, documents, styles, scripts, and talk map: `public/`
-
-The Astro site includes the homepage, people directory and profiles, projects, publications, teaching, talks, posters, open positions, Filling the Gaps, research-line pages, About, Terms, the talk map, and a 404 page.
+- Routes, shared layouts, and components are in `src/pages/`, `src/layouts/`, and `src/components/`.
+- People, research pages, talks, and legal copy are Astro content collections defined in `src/content.config.ts`.
+- Group settings and structured records are in `src/data/`. Astro bundles styles and browser scripts from `src/styles/` and `src/scripts/`.
+- `src/assets/` holds source images that Astro processes. `public/` holds fixed-URL images, posters, PDFs, fonts, the talk map, and the standalone Creative Signals course.
 
 ## Editing site content
 
-- **Home page:** `src/pages/index.astro`; news and featured publication data: `src/data/news.yml` and `src/data/home_publications.yml`.
-- **People:** add or edit a Markdown profile in `src/content/people/` and update the roster in `src/data/people.yml`.
-- **Publications:** edit `src/data/publications.yml`, `src/data/publication_authors.yml`, and `src/data/home_publications.yml`.
-- **Posters:** add entries to `src/data/posters.yml`, including the matching `publication_id` from `publications.yml`. Put original images and PDFs in `public/assets/posters/`; if you have the local maintenance tools, generate gallery previews with `node scripts/generate_poster_thumbnails.mjs`. The viewer gets citations and resource links from the publication record. Set `pdf` to a path such as `/assets/posters/example.pdf` for the printable PDF.
-- **Projects:** edit `src/data/projects.yml` and `src/pages/projects/index.astro`.
-- **Teaching:** edit programmes and courses in `src/data/teaching.yml`. Use person profile slugs in each course's `instructors` list to link confirmed GAPS faculty; an optional `url` links to the official course guide.
-- **Research lines:** edit the Markdown files in `src/content/pages/`.
-- **Open positions:** update `src/data/positions.yml`.
-- **Reading group:** add sessions to `src/data/filling_the_gaps.yml` with ISO dates (`YYYY-MM-DD`). Sessions are grouped into academic years from September to August, newest first. Set `next_session` to a confirmed session or leave it `null` while the programme is pending. Dates are checked at build time, so rebuild when announcing or changing a session.
-- **Images, PDFs, fonts, and browser assets:** put them under `public/` so their paths are preserved in the generated site.
+| Content | Edit |
+| --- | --- |
+| Site identity, homepage introduction, social links, and director | `src/data/site.yml` |
+| Header navigation | `src/data/navigation.yml` |
+| News archive and latest five homepage items | `src/data/news.yml` |
+| People and directory settings | One Markdown file per person in `src/content/people/` |
+| Research-line pages | `src/content/research/<slug>.md` |
+| Publications, author identities, and topics | `src/data/publications.yml`, `src/data/publication_authors.yml`, and `src/data/research_topics.yml` |
+| Featured papers and poster gallery | `src/data/home_publications.yml` and `src/data/posters.yml` |
+| Projects, teaching, and open positions | `src/data/projects.yml`, `src/data/teaching.yml`, and `src/data/positions.yml` |
+| Filling the Gaps | `src/data/activities.yml`, served at `/filling-the-gaps/` and linked from the `/activities/` alias |
+| Legal notice and optional talks | `src/content/pages/terms.md` and `src/content/talks/` |
+
+### People and shared IDs
+
+Use one profile for the biography, contact details, portrait, and directory placement. The filename supplies the profile slug unless `person_slug` is set. Use `group` to place the profile in the directory, optional `order` to rank it within that group, and `listed: false` to keep its direct URL while omitting its directory card. The director identified by `director_slug` appears first in their group, followed by ordered profiles and then alphabetical profiles. Use `research_keywords` for the interests shown above the biography.
+
+Keep profile slugs stable. Projects use them in `professor`, courses in `instructors`, and activities in `profile_url` such as `/people/<slug>/`. Map publication author keys to profiles with `profile_slug` in `publication_authors.yml`. A profile's `author_key` matches `authors_tags` on publication entries. Carousel and poster records refer to the publication's stable `id` through `publication_id`.
+
+### News and activities
+
+Add a quoted `YYYY-MM-DD` date and Markdown `content` to a news item. Use an optional `label` and `linkedin.url` for the original post. The News page shows the whole archive newest first. The homepage shows five.
+
+Filling the Gaps entries live in `sessions` and use quoted `YYYY-MM-DD` dates. The site groups entries into academic years from September through August. When using an optimized GAPS portrait for an activity, put its source path in `image`.
+
+### Research pages and images
+
+Add a Markdown file in `src/content/research/` using a unique filename. Astro generates a route from that filename, and the frontmatter `title` supplies the main heading and browser title. Use `src/assets/research/` for illustrations and `src/assets/people/` for portraits. For a profile portrait, set `photo` to a source path such as `/src/assets/people/example.jpg`. Set `illustration.src` relative to the research Markdown file and provide `illustration.alt`, or use a relative Markdown image link in the body.
+
+Logos and legacy fixed-URL images live in `public/images/`. Keep original posters, thumbnails, and PDFs in `public/assets/posters/` and reference them with `/assets/posters/...` URLs. The poster viewer uses the linked publication for citations and resource links. If you have the local maintenance tools, run `node scripts/generate_poster_thumbnails.mjs` to regenerate gallery previews.
 
 ## Reviewing new Scholar publications
 
-The root `scripts/` maintenance tools are kept locally. If you have those tools, use the Scholar importer to collect proposals separately from the reviewed website catalogue.
+The optional maintenance tools live in the local root `scripts/` folder, which is excluded from Git. If you have those tools, use the Scholar importer to collect proposals separately from the reviewed website catalogue.
 
 ```sh
 python3 scripts/update_publications_from_scholar.py --year 2026

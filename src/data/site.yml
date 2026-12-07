@@ -1,0 +1,18 @@
+name: GAPS
+full_name: Signal Processing Applications Group
+institution: Universidad Politécnica de Madrid
+description: Signal Processing Applications Group at Universidad Politécnica de Madrid
+address: Avenida Complutense, 30, Madrid, Community of Madrid 28040, ES
+director_slug: jose-luis-blanco-murillo
+logo: /images/04_logotipo_GAPS.png
+favicon: /images/gaps.png
+social_links:
+  - label: LinkedIn
+    url: https://www.linkedin.com/company/grupo-de-procesado-de-aplicaciones-de-se%C3%B1al-gaps/
+    icon: fab fa-linkedin
+  - label: GitHub
+    url: https://github.com/gaps-upm
+    icon: fab fa-github
+about:
+  - At GAPS, we advance signal processing and intelligent systems through research that bridges theory, data, and applications across speech and sound, sensing, communications, and system modelling.
+  - Founded in 1988 at Universidad Politécnica de Madrid, GAPS brings together decades of research experience in signal processing, combining a strong academic foundation with sustained activity in competitive research projects, technology transfer, and collaboration with industry and public institutions.

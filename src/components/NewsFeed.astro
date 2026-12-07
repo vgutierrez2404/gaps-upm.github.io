@@ -1,0 +1,51 @@
+---
+import { marked } from 'marked';
+import { readYaml } from '../lib/content';
+import '../styles/news-feed.css';
+
+interface Props {
+  limit?: number;
+  headingLevel?: 2 | 3;
+}
+
+interface NewsItem {
+  date: string;
+  label?: string;
+  content: string;
+  linkedin?: { url: string };
+}
+
+const { limit, headingLevel = 2 } = Astro.props;
+const Heading = headingLevel === 3 ? 'h3' : 'h2';
+const news = readYaml<NewsItem[]>('news.yml')
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .slice(0, limit);
+
+const monthAndDay = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+{news.length > 0 ? (
+  <div class="news-feed__items">
+    {news.map(item => (
+      <article class="news-feed__item">
+        <time class="news-feed__date" datetime={item.date}>
+          <span>{monthAndDay.format(new Date(item.date + 'T00:00:00Z'))},</span>
+          <span>{item.date.slice(0, 4)}</span>
+        </time>
+        <div class="news-feed__content">
+          {(item.label || item.linkedin) && (
+            <div class="news-feed__item-heading">
+              {item.label && <Heading class="news-feed__label">{item.label}</Heading>}
+              {item.linkedin && <a class="news-feed__linkedin-link" href={item.linkedin.url}>View on LinkedIn</a>}
+            </div>
+          )}
+          <div class="news-feed__body" set:html={marked.parse(item.content)} />
+        </div>
+      </article>
+    ))}
+  </div>
+) : <p class="news-feed__empty">No news items yet.</p>}

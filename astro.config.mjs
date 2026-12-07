@@ -5,4 +5,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   publicDir: './public',
+  redirects: {
+    '/activities/': '/filling-the-gaps/',
+  },
 });

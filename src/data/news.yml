@@ -1,5 +1,5 @@
-# Manual news feed for the home page.
-# Add newest items first. The content field supports Markdown links.
+# News archive and homepage updates. Both are sorted newest first.
+# The content field supports Markdown links and paragraphs.
 # For LinkedIn posts, set linkedin.url to the original post URL.
 #
 # Example:

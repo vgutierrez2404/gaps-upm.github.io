@@ -1,24 +1,25 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { readCollection, readYaml } from '../../lib/content';
+import '../../styles/posters.css';
+import { getCollection } from 'astro:content';
+import { readYaml } from '../../lib/content';
 import { marked } from 'marked';
 interface Poster { id: string; title: string; subtitle?: string; venue: string; authors: { text: string; key?: string }[]; image: string; pdf?: string; thumbnail: string; publication_id: string }
 interface Publication { id?: string; citation: string; authors_tags?: string[]; links?: { label: string; url: string }[] }
-const posters = await readYaml<Poster[]>('posters.yml');
-const groups = await readYaml<{year: number; items: Publication[]}[]>('publications.yml');
+const posters = readYaml<Poster[]>('posters.yml');
+const groups = readYaml<{year: number; items: Publication[]}[]>('publications.yml');
 const publications = new Map(groups.flatMap(group => group.items.filter(item => item.id).map(item => [item.id, {...item, year: group.year}] as const)));
-const authorProfiles = await readYaml<{key: string; profile_slug?: string}[]>('publication_authors.yml');
-const people = await readCollection('people');
+const authorProfiles = readYaml<{key: string; profile_slug?: string}[]>('publication_authors.yml');
+const people = await getCollection('people');
 const researchers = new Map(authorProfiles.flatMap(author => {
-  const person = people.find(person => person.slug === author.profile_slug);
-  return person ? [[author.key, { name: String(person.data.title), url: `/people/${person.slug}/` }] as const] : [];
+  const person = people.find(person => person.id === author.profile_slug);
+  return person ? [[author.key, { name: String(person.data.title), url: `/people/${person.id}/` }] as const] : [];
 }));
 for (const poster of posters) {
   if (!publications.has(poster.publication_id)) throw new Error(`Missing publication for poster ${poster.id}`);
 }
 ---
 <Base title="Posters" description="Explore GAPS research through our poster gallery. Open a poster to inspect the details and discover the associated publication.">
-  <link slot="head" rel="stylesheet" href="/assets/css/posters.css" />
   <section class="poster-page" aria-label="Research posters">
     <header class="poster-page-header">
       <p>Research posters from GAPS. Select a poster to explore it in detail.</p>
@@ -76,5 +77,5 @@ for (const poster of posters) {
       <aside id="poster-details" class="poster-details"></aside>
     </div>
   </dialog>
-  <script is:inline src="/assets/js/posters.js"></script>
+  <script src="../../scripts/posters.js"></script>
 </Base>

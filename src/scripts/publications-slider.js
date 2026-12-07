@@ -256,6 +256,18 @@ function goToPublication(link) {
   }
 }
 
+document.querySelector('.zoom-close').addEventListener('click', closeZoom);
+document.getElementById('zoomedImage').addEventListener('click', toggleZoomLevel);
+document.querySelectorAll('[data-slide-direction]').forEach((button) => {
+  button.addEventListener('click', () => moveSlide(Number(button.dataset.slideDirection)));
+});
+document.querySelectorAll('[data-zoom-image]').forEach((button) => {
+  button.addEventListener('click', (event) => {
+    event.stopPropagation();
+    openZoom(button.dataset.zoomImage);
+  });
+});
+
 // Close zoom on Escape key
 document.addEventListener('keydown', function(event) {
   if (event.key === 'Escape') {

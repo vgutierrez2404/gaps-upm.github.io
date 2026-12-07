@@ -1,0 +1,21 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import ContentPage from '../components/ContentPage.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('research');
+  return pages.map(entry => ({ params: { research: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'research'>;
+}
+
+const { entry } = Astro.props;
+const { illustration } = entry.data;
+---
+
+<ContentPage entry={entry} articleClass="page-content">
+  {illustration && <Image src={illustration.src} alt={illustration.alt} layout="constrained" />}
+</ContentPage>

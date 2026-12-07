@@ -1,36 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
+import '../styles/home.css';
+import '../styles/publications-slider.css';
 import { readYaml } from '../lib/content';
-import { marked } from 'marked';
+import { site } from '../lib/site';
+import NewsFeed from '../components/NewsFeed.astro';
 
-interface NewsItem {
-  date: string;
-  label?: string;
-  content: string;
-  linkedin?: { url: string };
-}
-
-const news = (await readYaml<NewsItem[]>('news.yml'))
-  .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-  .slice(0, 5);
-const featured = await readYaml<any[]>('home_publications.yml');
-const prettyDate = (value: string) => {
-  const date = new Date(`${value}T00:00:00`);
-  return {
-    monthDay: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-    year: date.getFullYear(),
-  };
-};
+const featured = readYaml<any[]>('home_publications.yml');
 ---
-<Base title="Signal Processing Applications Group">
-  <link slot="head" rel="stylesheet" href="/assets/css/home.css" />
-  <link slot="head" rel="stylesheet" href="/assets/css/news-feed.css" />
-  <link slot="head" rel="stylesheet" href="/assets/css/publications-slider.css" />
+<Base title={site.full_name}>
 
   <section class="page__content home-section home-about" aria-labelledby="home-about-heading">
-    <h2 id="home-about-heading">About GAPS</h2>
-    <p>At GAPS, we advance signal processing and intelligent systems through research that bridges theory, data, and applications across speech and sound, sensing, communications, and system modelling.</p>
-    <p>Founded in 1988 at Universidad Politécnica de Madrid, GAPS brings together decades of research experience in signal processing, combining a strong academic foundation with sustained activity in competitive research projects, technology transfer, and collaboration with industry and public institutions.</p>
+    <h2 id="home-about-heading">About {site.name}</h2>
+    {site.about.map(paragraph => <p>{paragraph}</p>)}
     <div class="home-hero__actions" aria-label="Main links">
       <a href="/publications/">Explore our research <span aria-hidden="true">-&gt;</span></a>
       <a href="/people/">Meet the team <span aria-hidden="true">-&gt;</span></a>
@@ -38,30 +20,14 @@ const prettyDate = (value: string) => {
   </section>
 
   <section class="news-feed" aria-labelledby="news-heading">
-    <h2 id="news-heading">News</h2>
-    {news.length > 0 ? <div class="news-feed__items">
-      {news.map((item) => {
-        const date = prettyDate(item.date);
-        return <article class="news-feed__item">
-          <time class="news-feed__date" datetime={item.date}><span>{date.monthDay},</span><span>{date.year}</span></time>
-          <div class="news-feed__content">
-            {(item.label || item.linkedin) && (
-              <div class="news-feed__item-heading">
-                {item.label && <h3 class="news-feed__label">{item.label}</h3>}
-                {item.linkedin && <a class="news-feed__linkedin-link" href={item.linkedin.url}>View on LinkedIn</a>}
-              </div>
-            )}
-            <p set:html={marked.parseInline(item.content)} />
-          </div>
-        </article>;
-      })}
-    </div> : <p class="news-feed__empty">No news items yet.</p>}
+    <h2 class="news-feed__heading" id="news-heading">News</h2>
+    <NewsFeed limit={5} headingLevel={3} />
   </section>
 
   <div class="zoom-modal" id="zoomModal" role="dialog" aria-modal="true" aria-label="Publication poster">
-    <button class="zoom-close" type="button" onclick="closeZoom()" aria-label="Close poster">&times;</button>
+    <button class="zoom-close" type="button" aria-label="Close poster">&times;</button>
     <div class="zoom-container">
-      <img id="zoomedImage" src="" alt="Zoomed publication poster" onclick="toggleZoomLevel(event)" />
+      <img id="zoomedImage" src="" alt="Zoomed publication poster" />
     </div>
     <div class="zoom-hint" id="zoomHint">Click image to zoom • ESC to close</div>
   </div>
@@ -69,11 +35,11 @@ const prettyDate = (value: string) => {
   <section class="home-publications" aria-labelledby="publications-slider-heading">
     <div class="home-publications__header"><h2 id="publications-slider-heading">Recent Publications</h2></div>
     <div class="publications-slider">
-      <button class="slider-nav prev" type="button" onclick="moveSlide(-1)" aria-label="Previous publications">←</button>
-      <button class="slider-nav next" type="button" onclick="moveSlide(1)" aria-label="Next publications">→</button>
+      <button class="slider-nav prev" type="button" data-slide-direction="-1" aria-label="Previous publications">←</button>
+      <button class="slider-nav next" type="button" data-slide-direction="1" aria-label="Next publications">→</button>
       <div class="slider-container" id="sliderContainer">
         {featured.map((publication) => <article class="slide publication-card">
-          <button class="publication-card__image-button" type="button" onclick={`event.stopPropagation(); openZoom('${publication.image}')`} aria-label={`Zoom poster for ${publication.title}`}>
+          <button class="publication-card__image-button" type="button" data-zoom-image={publication.image} aria-label={`Zoom poster for ${publication.title}`}>
             <img src={publication.image} alt={`${publication.title} poster`} loading="lazy" />
           </button>
           <div class="publication-card__body">
@@ -93,5 +59,5 @@ const prettyDate = (value: string) => {
     </div>
   </section>
 
-  <script is:inline src="/assets/js/publications-slider.js"></script>
+  <script src="../scripts/publications-slider.js"></script>
 </Base>

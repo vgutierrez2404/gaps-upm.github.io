@@ -1,16 +1,10 @@
 ---
-layout: archive
-title: "Join us"
-permalink: /lines_underwater_navigation/
-author_profile: true
-hide_title: true
+title: "Underwater navigation"
 ---
-
-## Underwater navigation
 
 We have open positions for TFM/TFG students. If you are interested in any of these lines, do not hesitate to contact us!
 
-### Underwater navigation in non-stationary environments
+## Underwater navigation in non-stationary environments
 
 The underwater environment is challenging for autonomous navigation due to the strong attenuation of the radio signal, that prevents the use of GPS in vessels that navigate underwater. Moreover, the underwater medium is challenging due to the presence of currents, swirls, and other kind of disturbances. In this line, we aim to develop methods that can be used in this challenging conditions for navigation.
 * Related projects: Underworld, Herakles, Nautilus

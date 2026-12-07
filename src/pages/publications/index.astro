@@ -1,13 +1,17 @@
 ---
 import Base from '../../layouts/Base.astro';
+import '../../styles/publications.css';
+import '../../styles/text-search.css';
 // Research map paused for now; keep its component and activation code for later.
 // import PublicationMap from '../../components/PublicationMap.astro';
+// import '../../styles/publication-map.css';
 import { publicationTopics, publicationResearch, publicationAnchor, type ResearchTopic } from '../../lib/publication-topics';
 // import { publicationTitle } from '../../lib/publication-topics'; // Used to prepare graph nodes.
-import { readCollection, readYaml } from '../../lib/content';
+import { getCollection } from 'astro:content';
+import { readYaml } from '../../lib/content';
 import { marked } from 'marked';
-const groups = await readYaml<any[]>('publications.yml');
-const topics = await readYaml<ResearchTopic[]>('research_topics.yml');
+const groups = readYaml<any[]>('publications.yml');
+const topics = readYaml<ResearchTopic[]>('research_topics.yml');
 for (const group of groups) for (const publication of group.items) {
   publication.id ||= publicationAnchor(publication.citation);
   publication.topics = publicationTopics(publication, topics);
@@ -16,11 +20,11 @@ for (const group of groups) for (const publication of group.items) {
 // Research map data; retained for when the map is re-enabled.
 // const papers = groups.flatMap(group => group.items.map((publication: any) => ({id: publication.id, title: publicationTitle(publication.citation), year: Number(group.year), topics: publication.topics, research: publication.research ? {area: publication.research.area, tasks: publication.research.tasks, methods: publication.research.methods} : null})));
 const currentYear = Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Europe/Madrid' }).format(new Date()));
-const authors = await readYaml<any[]>('publication_authors.yml');
+const authors = readYaml<any[]>('publication_authors.yml');
 const authorLabels = Object.fromEntries(authors.map((author) => [author.key, author.label]));
-const people = await readCollection('people');
+const people = await getCollection('people');
 const authorSlugByKey = Object.fromEntries(authors.filter(author => author.profile_slug).map(author => [author.key, author.profile_slug]));
-const peopleNamesBySlug = Object.fromEntries(people.map(({slug, data}) => [slug, data.title]));
+const peopleNamesBySlug = Object.fromEntries(people.map(({id: slug, data}) => [slug, data.title]));
 const authorSearchNames = Object.fromEntries(authors.map((author) => [
   author.key,
   [author.label, peopleNamesBySlug[authorSlugByKey[author.key]]].filter(Boolean).join(' '),
@@ -37,9 +41,6 @@ function iconForLink(label: string) {
 
 ---
 <Base title="Publications">
-  <link slot="head" rel="stylesheet" href="/assets/css/publications.css" />
-  <link slot="head" rel="stylesheet" href="/assets/css/text-search.css" />
-  <!-- Research map styles retained for future use: <link slot="head" rel="stylesheet" href="/assets/css/publication-map.css" /> -->
   {/* Research map view switch paused; restore when re-enabling the graph.
   <div class="publication-view-switch" aria-label="Publication view" hidden>
     <button type="button" data-publication-view="map" aria-pressed="false" aria-controls="publication-map-view">Research map</button>
@@ -73,8 +74,8 @@ function iconForLink(label: string) {
     return <li class="publication-item" id={publication.id} data-topics={publication.topics.join(',')} data-year={group.year} data-authors={publication.authors_tags?.join(',')} data-search={`${publication.citation} ${publicationAuthors} ${group.year} ${linkLabels} ${publication.topics.map((id: string) => topics.find(topic => topic.id === id)?.label).join(' ')} ${publication.research ? [...publication.research.tasks, ...publication.research.methods].join(' ') : ''}`}><div class="publication-citation" set:html={marked.parseInline(publication.citation)} />{publication.links && <div class="publication-links">{publication.links.map((link: any) => <a href={link.url} target="_blank" rel="noreferrer noopener"><i class={iconForLink(link.label)} aria-hidden="true"></i>{link.label}</a>)}</div>}</li>;
   })}</ul></details>)}
   </div>
-  <script src="/assets/js/publications-filter.js" defer></script>
+  <script src="../../scripts/publications-filter.js"></script>
   {/* Research graph behavior retained for later reactivation.
-  <script is:inline src="/assets/js/publication-map.js" defer></script>
+  <script src="../../scripts/publication-map.js"></script>
   */}
 </Base>

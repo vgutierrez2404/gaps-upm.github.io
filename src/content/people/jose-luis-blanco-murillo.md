@@ -11,4 +11,5 @@ links:
   url: https://scholar.google.es/citations?user=J-zt09cAAAAJ&hl=es&oi=ao
 - label: Web
   url: https://jlblancoupm.github.io/
+author_key: blanco
 ---

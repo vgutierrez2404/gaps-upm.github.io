@@ -9,4 +9,5 @@ links:
   url: https://vgutierrez2404.github.io/
 - label: Scholar
   url: https://scholar.google.com/citations?user=c_Y49J8AAAAJ&hl=es
+author_key: gutierrez-garcia
 ---

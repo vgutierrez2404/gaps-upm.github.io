@@ -1,11 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { readYaml, readCollection } from '../../lib/content';
+import '../../styles/teaching.css';
+import { getCollection } from 'astro:content';
+import { readYaml } from '../../lib/content';
 interface Course { code: string; name: string; url?: string; instructors: string[] }
 interface Programme { id: string; level: string; name: string; url: string; courses: Course[]; evolution?: { name: string; label: string; url: string; courses: Course[] } }
-const programmes = await readYaml<Programme[]>('teaching.yml');
-const people = await readCollection('people');
-const faculty = new Map(people.map(person => [person.slug, person]));
+const programmes = readYaml<Programme[]>('teaching.yml');
+const people = await getCollection('people');
+const faculty = new Map(people.map(person => [person.id, person]));
 const bachelorCount = programmes.filter(programme => programme.level === 'Bachelor’s degree').length;
 const masterCount = programmes.filter(programme => programme.level === 'Master’s degree').length;
 for (const programme of programmes) {
@@ -17,7 +19,6 @@ for (const programme of programmes) {
 }
 ---
 <Base title="Teaching" description="Courses taught by GAPS faculty across undergraduate and master's programmes at ETSIT, Universidad Politécnica de Madrid.">
-  <link slot="head" rel="stylesheet" href="/assets/css/teaching.css" />
   <article class="teaching-page">
     <header class="teaching-header">
       <p>Courses taught by GAPS faculty across undergraduate and master's programmes at ETSIT, Universidad Politécnica de Madrid.</p>

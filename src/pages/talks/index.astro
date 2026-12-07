@@ -1,6 +1,24 @@
 ---
+import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { readCollection } from '../../lib/content';
-const talks = (await readCollection('talks')).reverse();
+
+const talks = (await getCollection('talks')).sort((a, b) => b.id.localeCompare(a.id));
+const entries = await Promise.all(talks.map(async (talk) => ({
+  title: talk.data.title,
+  date: talk.data.date instanceof Date ? talk.data.date.toISOString().slice(0, 10) : talk.data.date,
+  Content: (await render(talk)).Content,
+})));
 ---
-<Base title="Talks and presentations"><h1>Talks and presentations</h1><div class="content-grid">{talks.map((talk) => <article class="content-card"><h2>{talk.data.title}</h2>{talk.data.date && <time>{talk.data.date}</time>}<div set:html={talk.content} /></article>)}</div></Base>
+
+<Base title="Talks and presentations">
+  <h1>Talks and presentations</h1>
+  <div class="content-grid">
+    {entries.map(({ title, date, Content }) => (
+      <article class="content-card">
+        <h2>{title}</h2>
+        {date && <time datetime={date}>{date}</time>}
+        <Content />
+      </article>
+    ))}
+  </div>
+</Base>

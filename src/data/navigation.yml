@@ -21,6 +21,9 @@ main:
   - title: "Join us"
     url: /positions/
     
+  - title: "News"
+    url: /news/
+
   - title: "Filling the Gaps"
     url: /filling-the-gaps/
     

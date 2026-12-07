@@ -1,65 +1,24 @@
 (function () {
   const container = document.getElementById("people-directory");
-  const data = window.peopleData || {};
-  const records = window.peopleRecords || {};
-  const directorSlug = "jose-luis-blanco-murillo";
+  const profiles = window.peopleProfiles || [];
+  const directorSlug = window.siteDirectorSlug;
 
-  if (!container || Object.keys(data).length === 0) {
-    return;
-  }
-
-  const sections = [
-    { key: "faculty", title: "Faculty" },
-    { key: "non_faculty", title: "Non-faculty" },
-    { key: "phd_students", title: "PhD Student" },
-    { key: "distinguished_professors", title: "Distinguished Former Professor" }
-  ];
-
-  const populatedSections = sections
-    .map((section) => ({ ...section, entries: resolveEntries(data[section.key]) }))
-    .filter((section) => section.entries.length > 0);
-
-  const people = populatedSections
-    .flatMap((section) => section.entries.map((person) => ({ person, section })));
-
-  if (people.length === 0) {
+  if (!container || profiles.length === 0) {
     return;
   }
 
   container.classList.add("people-directory");
   const grid = document.createElement("div");
   grid.className = "people-grid";
-  people.forEach(({ person, section }) => {
-    grid.appendChild(renderCard(person, section));
+  profiles.forEach((person) => {
+    grid.appendChild(renderCard(person));
   });
   container.appendChild(grid);
 
-  function resolveEntries(entries) {
-    if (!Array.isArray(entries)) {
-      return [];
-    }
-
-    return entries
-      .map((entry) => {
-        if (typeof entry === "string") {
-          const record = records[entry];
-          return record ? { ...record, slug: record.slug || entry } : null;
-        }
-
-        return entry;
-      })
-      .filter(Boolean)
-      .sort((a, b) => {
-        if (a.slug === directorSlug) return -1;
-        if (b.slug === directorSlug) return 1;
-        return (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
-      });
-  }
-
-  function renderCard(person, section) {
+  function renderCard(person) {
     const card = document.createElement("article");
     card.className = "person-card";
-    card.classList.add(`person-card--${section.key}`);
+    card.classList.add(`person-card--${person.group}`);
     const profileUrl = getProfileUrl(person);
     if (profileUrl) {
       card.classList.add("person-card--profile-link");
@@ -122,8 +81,8 @@
     meta.appendChild(nameEl);
 
     const displayedRole = person.slug === directorSlug
-      ? `${section.title} · Group Director`
-      : person.title || section.title;
+      ? `${person.groupLabel} · Group Director`
+      : person.title || person.groupLabel;
     if (displayedRole) {
       const titleEl = document.createElement("span");
       titleEl.className = "person-title";
@@ -234,7 +193,6 @@
       return "";
     }
 
-    const baseUrl = window.peopleBaseUrl || "/people/";
-    return `${baseUrl.replace(/\/?$/, "/")}${person.slug}/`;
+    return "/people/" + person.slug + "/";
   }
 })();

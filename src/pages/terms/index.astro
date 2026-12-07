@@ -1,7 +1,9 @@
 ---
-import Base from '../../layouts/Base.astro';
-import { readPage } from '../../lib/content';
-import { marked } from 'marked';
-const page = await readPage('terms.md');
+import { getEntry } from 'astro:content';
+import ContentPage from '../../components/ContentPage.astro';
+
+const entry = await getEntry('pages', 'terms');
+if (!entry) throw new Error('Missing page content: src/content/pages/terms.md');
 ---
-<Base title="Terms and Privacy Policy"><article class="page__content" set:html={marked.parse(page.content)} /></Base>
+
+<ContentPage entry={entry} articleClass="page__content" />

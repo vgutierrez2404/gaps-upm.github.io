@@ -11,4 +11,5 @@ links:
   url: https://www.mateocamara.com
 - label: Scholar
   url: https://scholar.google.es/citations?hl=en&user=muINbiEAAAAJ&view_op=list_works&sortby=pubdate
+author_key: camara
 ---
